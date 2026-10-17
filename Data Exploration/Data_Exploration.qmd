@@ -1,0 +1,1281 @@
+---
+title: "The Stranger in Translation: Exploring Stylistic Differences"
+subtitle: "A Comparative Analysis of Stuart Gilbert and Sandra Smith"
+author: "Tea Tafaj"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "Show code"
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+
+
+# Introduction
+
+Albert Camus's *L'Étranger* is known for its sparse, direct prose and unusual narrative voice. Translating this style into English raises an interesting question: how differently can two translators represent the same literary work?
+
+This exploratory analysis compares two English translations of the novel:
+
+- **Stuart Gilbert (1946)** — the first English translation, published as *The Stranger*.
+- **Sandra Smith (2012)** — a more recent translation, published as *The Outsider*.
+
+I set out to explore the stylistic differences between two English translations of Camus's *L'Étranger*, focusing on vocabulary, sentence structure, and narrative tone. I am particularly interested in how these characteristics evolve throughout the novel, especially between its two parts, and whether the translations reflect similar patterns of change.
+
+This exploration builds the foundation for a larger research question: **To what extent do English translations preserve or alter Camus's distinctive writing style, particularly his sparse, telegraphic prose and the shifts in narrative tone throughout the novel?** By eventually incorporating the original French text, I hope to investigate not only how the translations differ from one another, but also how each translator represents the stylistic evolution of the original work.
+
+
+# Analytical Roadmap
+
+The exploration is organized into six stages, moving from data preparation to the identification and interpretation of stylistic differences.
+
+### 1. Data Preparation and Validation
+Import and clean both translations, address OCR issues, and organize the texts by chapter to ensure reliable comparisons.
+
+### 2. Preliminary Corpus Exploration
+Establish the basic characteristics of each translation, including word counts, sentence counts, and overall text length.
+
+### 3. Sentence Length and Narrative Structure
+Compare sentence length distributions across translations, chapters, and the two parts of the novel to investigate changes in writing style.
+
+### 4. Lexical Diversity and Complexity
+Examine vocabulary richness and repetition using Type-Token Ratio (TTR) calculated over equal-length text segments, paying particular attention to changes throughout the narrative.
+
+### 5. Lexical Distinctiveness and Similarity
+Use TF-IDF and text similarity measures to identify characteristic vocabulary and examine how closely the translations resemble one another.
+
+### 6. Interpretation and Future Research
+Bring together the findings, consider their implications for narrative tone and stylistic evolution, and identify questions for further investigation using the original French text.
+
+
+# Data Preparation and Validation
+
+## Setting Up the Environment
+
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(tidytext)
+library(quanteda)
+library(stringr)
+library(readr)
+```
+
+
+## Importing the Raw Texts
+
+```{r}
+#| label: import-texts
+
+# List all files in the Raw texts folder
+files <- list.files("Raw texts", pattern = "\\.txt$", full.names = TRUE)
+
+# Display the filenames
+basename(files)
+```
+
+```{r}
+#| label: load-translations
+
+# Select the two English translations
+smith_file <- files[grepl("The Outsider", basename(files), fixed = TRUE)]
+gilbert_file <- files[grepl("Stuart Gilbert translation", files, fixed = TRUE)]
+
+# Import the texts
+smith_raw <- readr::read_lines(smith_file)
+gilbert_raw <- readr::read_lines(gilbert_file)
+
+# Check the number of lines in each
+tibble(
+  translation = c("Smith", "Gilbert"),
+  total_lines = c(length(smith_raw), length(gilbert_raw)),
+  nonempty_lines = c(
+    sum(stringr::str_trim(smith_raw) != ""),
+    sum(stringr::str_trim(gilbert_raw) != "")
+  )
+)
+```
+
+```{r}
+#| label: inspect-chapter-headings
+
+# Find lines that contain only a Roman numeral (I through VI)
+find_chapters <- function(text) {
+  tibble(
+    line = seq_along(text),
+    content = stringr::str_trim(text)
+  ) |>
+    filter(content %in% c("I", "II", "III", "IV", "V", "VI"))
+}
+
+# Display potential chapter headings
+find_chapters(smith_raw)
+find_chapters(gilbert_raw)
+```
+
+```{r}
+#| label: inspect-smith-headings
+
+# Look for lines containing the word "Chapter"
+tibble(
+  line = seq_along(smith_raw),
+  content = stringr::str_trim(smith_raw)
+) |>
+  filter(stringr::str_detect(content, regex("chapter", ignore_case = TRUE)))
+```
+
+```{r}
+#| label: locate-smith-chapters
+
+smith_chapters <- tibble(
+  line = seq_along(smith_raw),
+  content = stringr::str_trim(smith_raw)
+) |>
+  filter(
+    line > 80 & line < 600,
+    stringr::str_detect(content, "^Chapter\\s+[1-6]$")
+  )
+
+smith_chapters
+```
+
+```{r}
+#| label: verify-smith-chapters
+
+smith_chapter_lines <- c(
+  98, 165, 196, 233, 260, 287,
+  352, 389, 436, 491, 524
+)
+
+tibble(
+  line = smith_chapter_lines,
+  content = smith_raw[smith_chapter_lines]
+)
+```
+
+## Data Cleaning and Text Organization
+
+Having examined the structure of both translations, the next step is to prepare the texts for analysis. The goal is to separate the novel itself from additional material, such as tables of contents, publication information, and chapter headings, while preserving the division into chapters and the two parts of the novel.
+
+This distinction is particularly important for my research question. Since I want to examine not only differences between translators but also changes in style throughout the narrative, I need to retain the chapter structure rather than treat each novel as one continuous document.
+
+I will begin by identifying the narrative boundaries and organizing the texts into comparable units. I will also avoid unnecessary cleaning, such as removing punctuation or stopwords, since these may be relevant to the stylistic differences I want to investigate.
+
+```{r}
+#| label: organize-chapters
+
+# Smith: chapter headings identified during validation
+smith_structure <- tibble(
+  translation = "Smith",
+  part = c(rep(1, 6), rep(2, 5)),
+  chapter = c(1:6, 1:5),
+  start_line = smith_chapter_lines
+)
+
+# Gilbert: chapter headings identified during validation
+gilbert_structure <- find_chapters(gilbert_raw) |>
+  mutate(
+    translation = "Gilbert",
+    part = c(rep(1, 6), rep(2, 5)),
+    chapter = c(1:6, 1:5)
+  ) |>
+  rename(start_line = line) |>
+  select(translation, part, chapter, start_line)
+
+# Combine the chapter information
+chapter_structure <- bind_rows(
+  smith_structure,
+  gilbert_structure
+)
+
+chapter_structure
+```
+
+```{r}
+#| label: inspect-narrative-endings
+
+# Inspect the final section of each translation
+tibble(
+  translation = c(
+    rep("Smith", 21),
+    rep("Gilbert", 21)
+  ),
+  line = c(540:560, 1000:1020),
+  content = c(
+    smith_raw[540:560],
+    gilbert_raw[1000:1020]
+  )
+)
+```
+
+```{r}
+#| label: check-final-text
+
+# Last 15 nonempty lines from each translation
+tail(
+  tibble(line = seq_along(smith_raw), text = smith_raw) |>
+    filter(stringr::str_trim(text) != ""),
+  15
+) |>
+  print(width = Inf)
+
+tail(
+  tibble(line = seq_along(gilbert_raw), text = gilbert_raw) |>
+    filter(stringr::str_trim(text) != ""),
+  15
+) |>
+  print(width = Inf)
+```
+```{r}
+#| label: locate-smith-ending
+
+tibble(
+  line = 550:680,
+  text = smith_raw[550:680]
+) |>
+  filter(str_trim(text) != "") |>
+  print(n = Inf, width = Inf)
+```
+
+### Isolating the Narrative Text
+
+After inspecting the structure of both files, I identified the boundaries of the actual narrative. I will now remove the introductory and supplementary material so that the analysis focuses on the novel itself rather than the additional text included in each edition.
+
+```{r}
+
+#| label: isolate-narratives
+
+# Keep only the novel, excluding introductory and supplementary material
+smith_text <- smith_raw[103:579]
+gilbert_text <- gilbert_raw[88:1089]
+
+# Check the resulting text lengths
+tibble(
+  translation = c("Smith", "Gilbert"),
+  lines = c(length(smith_text), length(gilbert_text)),
+  non_empty_lines = c(
+    sum(str_trim(smith_text) != ""),
+    sum(str_trim(gilbert_text) != "")
+  )
+)
+```
+
+Both translations have now been restricted to their narrative sections. Gilbert has considerably more non-empty lines than Smith, but this is likely due to differences in text formatting rather than the length of the translations themselves. Word and sentence counts will provide more meaningful comparisons.
+
+# Preliminary Corpus Exploration
+
+I will begin by comparing the basic characteristics of the two translations, starting with their overall word counts. This should give me an initial sense of whether one translation uses more words than the other before examining sentence structure and vocabulary in greater detail.
+
+```{r}
+#| label: compare-word-counts
+
+word_counts <- tibble(
+  translation = c("Smith", "Gilbert"),
+  words = c(
+    str_count(paste(smith_text, collapse = " "), "\\b[[:alpha:]]+\\b"),
+    str_count(paste(gilbert_text, collapse = " "), "\\b[[:alpha:]]+\\b")
+  )
+)
+
+word_counts
+```
+Gilbert's translation contains approximately 8% more words than Smith's. This is an interesting initial difference, potentially suggesting a more expansive translation style. However, total word count alone cannot tell us whether this comes from longer sentences, different vocabulary choices, or differences in the source files.
+
+```{r}
+#| label: compare-sentence-counts
+
+sentence_counts <- tibble(
+  translation = c("Smith", "Gilbert"),
+  sentences = c(
+    length(quanteda::tokens(paste(smith_text, collapse = " "),
+                           what = "sentence")[[1]]),
+    length(quanteda::tokens(paste(gilbert_text, collapse = " "),
+                           what = "sentence")[[1]])
+  )
+)
+
+sentence_counts
+```
+
+Interestingly, both translations contain almost the same number of detected sentences, despite Gilbert having more words overall. This gives us an average of approximately 15.1 words per sentence for Smith and 16.4 for Gilbert. The initial results suggest that Gilbert may use slightly longer sentences, although sentence detection and text-quality issues need to be considered before drawing conclusions.
+
+
+```{r}
+#| label: inspect-sentence-tokenization
+
+smith_sentences <- quanteda::tokens(
+  paste(smith_text, collapse = " "),
+  what = "sentence"
+)[[1]]
+
+gilbert_sentences <- quanteda::tokens(
+  paste(gilbert_text, collapse = " "),
+  what = "sentence"
+)[[1]]
+
+tibble(
+  translation = rep(c("Smith", "Gilbert"), each = 5),
+  sentence_number = rep(1:5, 2),
+  word_count = c(
+    str_count(smith_sentences[1:5], "\\b[[:alpha:]]+\\b"),
+    str_count(gilbert_sentences[1:5], "\\b[[:alpha:]]+\\b")
+  )
+)
+```
+
+```{r}
+#| label: verify-sentence-boundaries
+
+tibble(
+  translation = rep(c("Smith", "Gilbert"), each = 5),
+  sentence_number = rep(1:5, 2),
+  text = c(
+    as.character(smith_sentences[1:5]),
+    as.character(gilbert_sentences[1:5])
+  )
+)
+```
+
+The initial inspection suggests that sentence tokenization is generally working, although punctuation and formatting differences affect how individual sentences are identified. This is particularly noticeable in the telegram at the beginning of the novel. I will keep this limitation in mind when interpreting sentence-length comparisons.
+
+```{r}
+#| label: compare-average-sentence-length
+
+sentence_lengths <- tibble(
+  translation = c(
+    rep("Smith", length(smith_sentences)),
+    rep("Gilbert", length(gilbert_sentences))
+  ),
+  words = c(
+    str_count(smith_sentences, "\\b[[:alpha:]]+\\b"),
+    str_count(gilbert_sentences, "\\b[[:alpha:]]+\\b")
+  )
+)
+
+sentence_lengths |>
+  group_by(translation) |>
+  summarise(
+    mean_words = round(mean(words), 2),
+    median_words = median(words),
+    min_words = min(words),
+    max_words = max(words)
+  )
+```
+
+Gilbert's translation has a slightly higher average sentence length (16.38 words) than Smith's (15.14 words), with a similar difference in the medians (15 versus 13). This suggests that Gilbert may use somewhat longer sentences overall. However, given the formatting and OCR issues identified during data preparation, these results should be treated as preliminary.
+
+```{r}
+#| label: inspect-longest-sentences
+
+tibble(
+  translation = c("Smith", "Gilbert"),
+  word_count = c(
+    max(str_count(smith_sentences, "\\b[[:alpha:]]+\\b")),
+    max(str_count(gilbert_sentences, "\\b[[:alpha:]]+\\b"))
+  ),
+  sentence = c(
+    smith_sentences[which.max(str_count(smith_sentences, "\\b[[:alpha:]]+\\b"))],
+    gilbert_sentences[which.max(str_count(gilbert_sentences, "\\b[[:alpha:]]+\\b"))]
+  )
+) |>
+  print(width = Inf)
+```
+### Final Text Quality Check
+
+Before proceeding with the stylistic comparisons, I revisited the extracted texts to check for remaining OCR errors, encoding problems, and unintended material. These issues could affect the reliability of the subsequent analyses.
+
+```{r}
+#| label: inspect-cleaned-texts
+
+inspect_text <- function(text, translation) {
+  positions <- c(
+    beginning = 1,
+    middle = floor(length(text) / 2),
+    end = length(text)
+  )
+
+  tibble(
+    translation = translation,
+    position = names(positions),
+    line = as.integer(positions),
+    text = text[positions]
+  )
+}
+
+bind_rows(
+  inspect_text(smith_text, "Smith"),
+  inspect_text(gilbert_text, "Gilbert")
+) |>
+  print(n = Inf, width = Inf)
+```
+
+```{r}
+#| label: fix-gilbert-encoding
+
+gilbert_text <- iconv(
+  gilbert_text,
+  from = "CP1252",
+  to = "UTF-8"
+)
+
+tibble(
+  translation = "Gilbert",
+  valid_utf8 = all(validUTF8(gilbert_text)),
+  missing_values = sum(is.na(gilbert_text))
+)
+```
+
+The final text inspection revealed an encoding inconsistency between the two translations. While Smith's text was already in UTF-8, Gilbert's contained characters that were not valid UTF-8. I converted Gilbert's text to UTF-8 and verified that the conversion introduced no missing values. This addresses the encoding issue, although possible OCR errors remain a limitation.
+
+# Sentence Length and Narrative Structure
+
+Having established the basic characteristics of both translations, I now turn to sentence length as a measure of writing style. I will first compare the overall distributions, then examine how sentence length changes across the novel.
+
+```{r}
+#| label: visualize-sentence-lengths
+
+ggplot(sentence_lengths, aes(x = words, fill = translation)) +
+  geom_histogram(
+    binwidth = 5,
+    boundary = 0,
+    color = "white"
+  ) +
+  facet_wrap(~ translation, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 120, 10)) +
+  labs(
+    title = "Smith uses more very short sentences, while Gilbert favors slightly longer ones",
+    subtitle = "Number of words per sentence in Gilbert's and Smith's translations",
+    x = "Words per sentence",
+    y = "Number of sentences"
+  ) +
+  guides(fill = "none") +
+  coord_cartesian(xlim = c(0, 55)) +
+  theme_minimal()
+```
+Both translations show a strong concentration of shorter sentences, which is consistent with the sparse style associated with Camus. However, Smith appears to use more very short sentences, while Gilbert has a slightly greater concentration of sentences in the 15–30-word range. This is also reflected in their average sentence lengths (15.14 words for Smith versus 16.38 for Gilbert).
+
+The difference is not particularly large, but it raises an interesting question: is this pattern consistent throughout the novel, or does it change depending on the chapter and narrative stage? 
+
+## Sentence Length Across Chapters
+
+The overall sentence-length comparison suggests that Smith uses somewhat shorter sentences than Gilbert. However, this does not tell us whether the difference is consistent throughout the novel. I now want to examine sentence length by chapter, paying particular attention to the transition between Part One and Part Two. This will allow me to compare not only the translators' styles, but also how each translation changes as the narrative progresses.
+
+
+```{r}
+#| label: assign-text-to-chapters
+
+chapter_ranges <- chapter_structure |>
+  group_by(translation) |>
+  arrange(start_line, .by_group = TRUE) |>
+  mutate(
+    end_line = lead(start_line) - 1,
+    end_line = if_else(
+      is.na(end_line),
+      if_else(translation == "Smith", 579, 1088),
+      end_line
+    )
+  ) |>
+  ungroup()
+
+chapter_ranges |>
+  print(n = Inf)
+```
+
+
+```{r}
+#| label: extract-chapter-text
+
+chapter_text <- chapter_ranges |>
+  rowwise() |>
+  mutate(
+    text = list(
+      if (translation == "Smith") {
+        smith_raw[start_line:end_line]
+      } else {
+        gilbert_raw[start_line:end_line]
+      }
+    )
+  ) |>
+  ungroup()
+
+chapter_text |>
+  select(translation, part, chapter, text) |>
+  mutate(lines = lengths(text)) |>
+  select(-text) |>
+  print(n = Inf)
+```
+
+
+```{r}
+#| label: sentence-length-by-chapter
+
+chapter_sentences <- chapter_text |>
+  mutate(
+    text = purrr::map2(
+      text, translation,
+      \(lines, tr) {
+        # Remove chapter headings and blank lines
+        lines <- lines[-1]
+        lines <- lines[stringr::str_trim(lines) != ""]
+        lines <- iconv(lines, from = if (tr == "Gilbert") "CP1252" else "UTF-8",
+                       to = "UTF-8", sub = "")
+
+        # Combine each chapter into continuous text
+        paste(lines, collapse = " ")
+      }
+    )
+  ) |>
+  select(translation, part, chapter, text) |>
+  tidytext::unnest_tokens(sentence, text, token = "sentences") |>
+  mutate(
+    words = stringr::str_count(sentence, "\\b[[:alpha:]]+(?:['’][[:alpha:]]+)?\\b")
+  )
+
+chapter_stats <- chapter_sentences |>
+  group_by(translation, part, chapter) |>
+  summarise(
+    sentences = n(),
+    mean_length = round(mean(words), 2),
+    median_length = median(words),
+    .groups = "drop"
+  )
+
+print(chapter_stats, n = Inf)
+```
+
+```{r}
+
+
+#| label: visualize-chapter-sentence-length
+
+chapter_plot_data <- chapter_stats |>
+  mutate(
+    chapter_order = if_else(part == 1, chapter, chapter + 6)
+  )
+
+ggplot(
+  chapter_plot_data,
+  aes(
+    x = chapter_order,
+    y = mean_length,
+    color = translation,
+    group = translation
+  )
+) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2.6) +
+
+  # Division between the two parts
+  geom_vline(
+    xintercept = 6.5,
+    linetype = "dashed",
+    color = "grey65"
+  ) +
+
+  # Part labels
+  annotate(
+    "text", x = 3.5, y = 18.3,
+    label = "PART ONE",
+    fontface = "bold", size = 3.5
+  ) +
+  annotate(
+    "text", x = 9, y = 18.3,
+    label = "PART TWO",
+    fontface = "bold", size = 3.5
+  ) +
+
+  # Direct labels instead of a legend
+  annotate(
+    "text", x = 11.12, y = 16.8,
+    label = "Gilbert",
+    color = "#F8766D",
+    hjust = 0, size = 3.5
+  ) +
+  annotate(
+    "text", x = 11.12, y = 15.1,
+    label = "Smith",
+    color = "#00BFC4",
+    hjust = 0, size = 3.5
+  ) +
+
+  # Axis description above the plot
+  annotate(
+    "text", x = 1, y = 18.9,
+    label = "Average words per sentence",
+    hjust = 0, size = 3.5
+  ) +
+
+  scale_color_manual(
+    values = c(
+      "Gilbert" = "#F8766D",
+      "Smith" = "#00BFC4"
+    )
+  ) +
+
+  scale_x_continuous(
+    breaks = 1:11,
+    labels = c(
+      "I", "II", "III", "IV", "V", "VI",
+      "I", "II", "III", "IV", "V"
+    ),
+    limits = c(1, 12),
+    expand = expansion(mult = c(0.01, 0))
+  ) +
+
+  scale_y_continuous(
+    breaks = 13:18
+  ) +
+
+  coord_cartesian(
+    ylim = c(12.5, 19.2),
+    clip = "off"
+  ) +
+
+  labs(
+    title = "Both translations follow similar patterns",
+    subtitle = "Gilbert uses longer sentences, but the gap narrows in Part Two",
+    x = "Chapter",
+    y = NULL
+  ) +
+
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.title = element_text(
+      face = "bold",
+      size = 13
+    ),
+    plot.subtitle = element_text(
+      size = 10
+    ),
+    plot.margin = margin(15, 20, 10, 10),
+    axis.title.x = element_text(
+      margin = margin(t = 10)
+    )
+  )
+```
+
+
+```{r}
+#| label: compare-sentence-length-by-part
+
+part_stats <- chapter_sentences |>
+  group_by(translation, part) |>
+  summarise(
+    sentences = n(),
+    mean_length = round(mean(words), 2),
+    median_length = median(words),
+    .groups = "drop"
+  )
+
+part_changes <- part_stats |>
+  select(translation, part, mean_length) |>
+  tidyr::pivot_wider(
+    names_from = part,
+    values_from = mean_length,
+    names_prefix = "part_"
+  ) |>
+  mutate(
+    change = round(part_2 - part_1, 2),
+    percent_change = round(
+      (part_2 - part_1) / part_1 * 100, 1
+    )
+  )
+
+print(part_stats)
+print(part_changes)
+```
+## Lexical Diversity Across Translations
+
+So far, both translations seem to follow similar sentence-length patterns, with longer sentences in Part Two. Smith shows a somewhat larger increase, although Gilbert generally uses longer sentences.
+
+I now want to look beyond sentence structure and examine vocabulary. Does one translator use a wider range of words? And does vocabulary diversity change between the two parts of the novel?
+
+I'll start with the **type-token ratio (TTR)**, which measures the proportion of unique words in a text. A higher TTR indicates more varied vocabulary. However, TTR is sensitive to text length, so I'll also compare equal-sized samples rather than relying on raw TTR alone.
+
+
+```{r}
+#| label: lexical-diversity-by-part
+
+# Tokenize sentences into individual words
+lexical_words <- chapter_sentences |>
+  arrange(translation, part, chapter) |>
+  tidytext::unnest_tokens(word, sentence, token = "words") |>
+  group_by(translation, part) |>
+  mutate(
+    word_position = row_number(),
+    block = ceiling(word_position / 500)
+  ) |>
+  ungroup()
+
+# Calculate TTR for each complete 500-word block
+lexical_blocks <- lexical_words |>
+  group_by(translation, part, block) |>
+  summarise(
+    total_words = n(),
+    unique_words = n_distinct(word),
+    ttr = unique_words / total_words,
+    .groups = "drop"
+  ) |>
+  filter(total_words == 500)
+
+# Compare lexical diversity between translations and parts
+lexical_stats <- lexical_blocks |>
+  group_by(translation, part) |>
+  summarise(
+    blocks = n(),
+    mean_ttr = round(mean(ttr), 3),
+    .groups = "drop"
+  )
+
+print(lexical_stats)
+```
+### Preliminary Findings: Lexical Diversity
+
+Gilbert shows consistently higher lexical diversity than Smith, with an average TTR of 0.504 compared with approximately 0.47 for Smith. This suggests that Gilbert uses a somewhat wider range of vocabulary within comparable 500-word samples.
+
+What I find more interesting, however, is how little these values change between the two parts. Earlier, we observed that both translations use longer sentences in Part Two, particularly Smith. Yet this change in sentence structure does not seem to be accompanied by a comparable change in vocabulary diversity.
+
+This suggests that the stylistic differences between the two parts may be more visible in sentence construction than in the variety of words used. Of course, lexical diversity alone cannot tell us whether the vocabulary itself becomes more abstract, reflective, or explanatory.
+
+## Connective and Explanatory Language
+
+So far, both translations show similar changes in sentence length, while lexical diversity remains relatively stable between the two parts.
+
+I now want to examine how the translators connect ideas. Words such as *and*, *but*, *because*, *so*, and *therefore* can help reveal differences in how sentences express continuation, contrast, and explanation.
+
+I'm particularly interested in whether these patterns change in Part Two, where the narrative becomes more reflective and concerned with explaining events.
+
+I'll compare frequencies per 1,000 words to account for differences in text length. These counts are exploratory, since words like *so* can serve several functions depending on context.
+
+
+
+```{r}
+#| label: import-connective-dictionary
+
+# Install once if necessary:
+# install.packages("xml2")
+
+library(xml2)
+
+dimlex <- read_xml("en_dimlex.xml")
+
+# Inspect the dictionary structure
+xml_name(xml_root(dimlex))
+xml_name(xml_children(xml_root(dimlex))) |> head(10)
+```
+
+```{r}
+
+
+# Extract connective words and their possible meanings
+dimlex_entries <- xml_find_all(dimlex, ".//entry")
+
+dimlex_dictionary <- purrr::map_dfr(dimlex_entries, function(entry) {
+  tibble::tibble(
+    word = xml_attr(entry, "word"),
+    sense = xml_attr(
+      xml_find_all(entry, ".//pdtb2_relation"),
+      "sense"
+    )
+  )
+}) |>
+  distinct()
+
+# Inspect the dictionary
+print(dimlex_dictionary, n = 20)
+
+cat("Unique connectives:",
+    n_distinct(dimlex_dictionary$word))
+```
+
+```{r}
+
+
+# Extract broad linguistic categories
+dimlex_categories <- dimlex_dictionary |>
+  mutate(
+    category = stringr::str_extract(sense, "^[^.]+")
+  ) |>
+  distinct(word, category)
+
+# Count connectives in each category
+dimlex_categories |>
+  count(category, name = "connectives") |>
+  arrange(desc(connectives))
+```
+
+```{r}
+
+dimlex_categories |>
+  count(word, name = "n_categories") |>
+  count(n_categories, name = "connectives")
+
+```
+
+```{r}
+
+
+# Keep connectives with only one possible broad category
+dimlex_unambiguous <- dimlex_categories |>
+  group_by(word) |>
+  filter(n() == 1) |>
+  ungroup()
+
+# Inspect the resulting dictionary
+dimlex_unambiguous |>
+  count(category, name = "connectives")
+
+n_distinct(dimlex_unambiguous$word)
+```
+
+```{r}
+#| label: dimlex-frequency-by-part
+
+# Match single-word connectives against our existing tokens
+dimlex_counts <- lexical_words |>
+  inner_join(dimlex_unambiguous, by = "word") |>
+  count(translation, part, category, name = "count")
+
+# Calculate total words in each translation and part
+dimlex_totals <- lexical_words |>
+  count(translation, part, name = "total_words")
+
+# Normalize per 1,000 words
+dimlex_stats <- dimlex_counts |>
+  left_join(dimlex_totals, by = c("translation", "part")) |>
+  mutate(
+    per_1000 = round(count / total_words * 1000, 2)
+  ) |>
+  arrange(category, translation, part)
+
+print(dimlex_stats, n = Inf)
+```
+
+```{r}
+
+
+#| label: dimlex-multiword-frequency
+
+# Reconstruct text for each translation and part
+part_texts <- chapter_sentences |>
+  group_by(translation, part) |>
+  summarise(
+    text = paste(sentence, collapse = " "),
+    .groups = "drop"
+  )
+
+# Match complete connective expressions
+dimlex_matches <- tidyr::crossing(
+  part_texts,
+  dimlex_unambiguous
+) |>
+  mutate(
+    count = purrr::map2_int(
+      text, word,
+      ~ stringr::str_count(
+        .x,
+        stringr::regex(
+          paste0(
+            "\\b",
+            stringr::str_replace_all(.y, " ", "\\\\s+"),
+            "\\b"
+          ),
+          ignore_case = TRUE
+        )
+      )
+    )
+  ) |>
+  filter(count > 0)
+
+# Summarize by category
+dimlex_multiword_stats <- dimlex_matches |>
+  group_by(translation, part, category) |>
+  summarise(
+    count = sum(count),
+    .groups = "drop"
+  ) |>
+  left_join(
+    lexical_words |>
+      count(translation, part, name = "total_words"),
+    by = c("translation", "part")
+  ) |>
+  mutate(
+    per_1000 = round(count / total_words * 1000, 2)
+  )
+
+print(dimlex_multiword_stats, n = Inf)
+```
+
+### Visualizing Connective Usage
+
+The dictionary-based analysis suggests that both translations use more expansion connectives in Part Two, while Smith shows a particularly noticeable increase in comparison connectives.
+
+I want to visualize these changes to see whether the two translations follow similar patterns or differ in how they connect ideas across the two parts.
+
+
+```{r}
+#| label: visualize-connective-patterns
+
+connective_plot <- dimlex_multiword_stats |>
+  mutate(
+    part_label = if_else(part == 1, "Part One", "Part Two"),
+    category = factor(
+      category,
+      levels = c(
+        "Contingency", "Expansion",
+        "Comparison", "Temporal"
+      )
+    )
+  )
+
+ggplot(
+  connective_plot,
+  aes(
+    x = part_label,
+    y = per_1000,
+    color = translation,
+    group = translation
+  )
+) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.8) +
+  facet_wrap(~category, scales = "free_y", ncol = 2) +
+  scale_x_discrete(limits = c("Part One", "Part Two")) +
+  scale_color_manual(
+    values = c(
+      "Gilbert" = "#F8766D",
+      "Smith" = "#00BFC4"
+    )
+  ) +
+  labs(
+    title = "Both translations increase expansion connectives, but differ in comparison and temporal patterns",
+    subtitle = "DiMLex dictionary matches per 1,000 words across Parts One and Two",
+    x = NULL,
+    y = "Matches per 1,000 words",
+    color = NULL
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "top",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    strip.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold", size = 12),
+    plot.subtitle = element_text(size = 10)
+  )
+```
+## Lexical Distinctiveness and Similarity
+
+So far, the analysis suggests that the two translations follow similar sentence-length patterns but differ in their use of certain connective expressions.
+
+Next, I want to examine whether their vocabulary differs as well. I'll use TF-IDF to identify words that are relatively distinctive to each translation, rather than simply the most common words.
+
+For this initial comparison, I'll treat each complete translation as one document.
+
+```{r}
+
+#| label: lexical-distinctiveness-tfidf
+
+# Standardize apostrophes across both translations
+tfidf_words <- lexical_words |>
+  mutate(
+    word = stringr::str_replace_all(
+      enc2utf8(word),
+      "[\u2018\u2019]",
+      "'"
+    )
+  ) |>
+  count(translation, word, name = "n") |>
+  tidytext::bind_tf_idf(
+    term = word,
+    document = translation,
+    n = n
+  )
+
+# Identify the 15 most distinctive words per translation
+top_distinctive <- tfidf_words |>
+  group_by(translation) |>
+  slice_max(tf_idf, n = 15, with_ties = FALSE) |>
+  arrange(translation, desc(tf_idf)) |>
+  ungroup()
+
+print(top_distinctive, n = Inf)
+```
+
+
+```{r}
+#| label: compare-word-frequencies
+
+word_comparison <- tfidf_words |>
+  select(translation, word, n) |>
+  tidyr::pivot_wider(
+    names_from = translation,
+    values_from = n,
+    values_fill = 0
+  ) |>
+  mutate(
+    Gilbert_per_1000 = Gilbert / sum(Gilbert) * 1000,
+    Smith_per_1000 = Smith / sum(Smith) * 1000,
+    difference = Smith_per_1000 - Gilbert_per_1000
+  ) |>
+  arrange(desc(abs(difference)))
+
+word_comparison |>
+  select(word, Gilbert_per_1000, Smith_per_1000, difference) |>
+  print(n = 30)
+```
+
+
+```{r}
+#| label: compare-content-word-frequencies
+
+content_word_comparison <- word_comparison |>
+  filter(
+    !word %in% tidytext::stop_words$word,
+    stringr::str_detect(word, "^[a-z]+$"),
+    Gilbert + Smith >= 10
+  ) |>
+  arrange(desc(abs(difference)))
+
+content_word_comparison |>
+  select(word, Gilbert_per_1000, Smith_per_1000, difference) |>
+  print(n = 30)
+```
+
+
+
+
+```{r}
+#| label: visualize-lexical-distinctiveness
+
+top_lexical_differences <- content_word_comparison |>
+  slice_max(
+    order_by = abs(difference),
+    n = 10,
+    with_ties = FALSE
+  ) |>
+  mutate(
+    more_common_in = if_else(
+      difference > 0, "Smith", "Gilbert"
+    ),
+    word = forcats::fct_reorder(word, difference)
+  )
+
+ggplot(
+  top_lexical_differences,
+  aes(x = difference, y = word, fill = more_common_in)
+) +
+  geom_col(width = 0.65) +
+  geom_vline(xintercept = 0, color = "grey50", linewidth = 0.4) +
+  scale_fill_manual(
+    values = c("Gilbert" = "#4677A8", "Smith" = "#D68A9A")
+  ) +
+  labs(
+    title = "Gilbert and Smith differ in their most frequently distinctive words",
+    subtitle = "Top 10 non-stopwords ranked by absolute frequency difference",
+    x = "Difference in occurrences per 1,000 words (Smith minus Gilbert)",
+    y = NULL,
+    caption = "Words appear at least 10 times across both translations."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
+```
+
+### Interpreting Lexical Distinctiveness
+
+I started with TF-IDF to identify vocabulary distinctive to each translation. However, because I was comparing only two documents, the method mostly highlighted words that appeared exclusively in one translation, rather than words that both translators used at different frequencies.
+
+I then compared normalized word frequencies, excluding common stopwords and words appearing fewer than 10 times across both translations. This revealed differences in vocabulary choices, with Smith using words such as *looked*, *told*, and *replied* more frequently, while Gilbert used *eyes*, *sort*, and *round* more frequently.
+
+I initially expected these differences to reveal something clearer about the translators' styles. However, the results do not suggest an obvious pattern. Some differences may reflect stylistic choices, but word frequencies alone cannot tell us how those words function within sentences.
+
+This leaves me with a question: even if the translations differ in their individual word choices, how similar is their vocabulary overall?
+
+## Lexical Similarity Between Translations
+
+Having identified differences in individual word choices, I now want to examine how similar the translations are in their overall vocabulary.
+
+I will use Pearson correlation to compare word-frequency patterns across four documents: Gilbert Part One, Gilbert Part Two, Smith Part One, and Smith Part Two. This should help me see whether vocabulary is more similar between translations of the same part or between the two parts of the same translation.
+
+
+```{r}
+
+
+#| label: lexical-similarity-pearson
+
+# Treat each translation-part combination as a document
+similarity_words <- lexical_words |>
+  mutate(
+    word = stringr::str_replace_all(
+      enc2utf8(word), "[\u2018\u2019]", "'"
+    ),
+    document = paste(translation, part, sep = " - ")
+  ) |>
+  count(document, word, name = "n") |>
+  group_by(document) |>
+  mutate(frequency = n / sum(n) * 1000) |>
+  ungroup()
+
+# Create a document-by-word matrix
+similarity_matrix <- similarity_words |>
+  select(document, word, frequency) |>
+  tidyr::pivot_wider(
+    id_cols = document,
+    names_from = word,
+    values_from = frequency,
+    values_fill = 0,
+    names_prefix = "word_"
+  ) |>
+  tibble::column_to_rownames("document") |>
+  as.matrix()
+
+# Calculate Pearson correlations
+similarity_correlations <- cor(t(similarity_matrix))
+
+round(similarity_correlations, 3)
+```
+
+```{r}
+
+
+#| label: visualize-lexical-similarity
+
+similarity_comparison <- tibble::tibble(
+  comparison = c(
+    "Gilbert vs. Smith — Part One",
+    "Gilbert vs. Smith — Part Two",
+    "Gilbert — Part One vs. Part Two",
+    "Smith — Part One vs. Part Two"
+  ),
+  correlation = c(
+    similarity_correlations["Gilbert - 1", "Smith - 1"],
+    similarity_correlations["Gilbert - 2", "Smith - 2"],
+    similarity_correlations["Gilbert - 1", "Gilbert - 2"],
+    similarity_correlations["Smith - 1", "Smith - 2"]
+  ),
+  comparison_type = c(
+    "Same part", "Same part",
+    "Different parts", "Different parts"
+  )
+) |>
+  mutate(
+    comparison = factor(
+      comparison,
+      levels = rev(comparison)
+    )
+  )
+
+ggplot(
+  similarity_comparison,
+  aes(x = correlation, y = comparison, color = comparison_type)
+) +
+  geom_segment(
+    aes(x = 0.95, xend = correlation, yend = comparison),
+    linewidth = 1
+  ) +
+  geom_point(size = 4) +
+  geom_text(
+    aes(label = sprintf("%.3f", correlation)),
+    hjust = -0.5,
+    color = "black",
+    size = 3.8
+  ) +
+  scale_color_manual(
+    values = c(
+      "Same part" = "#4677A8",
+      "Different parts" = "#D68A9A"
+    )
+  ) +
+  scale_x_continuous(
+    limits = c(0.95, 1.005),
+    breaks = seq(0.95, 1.00, 0.01)
+  ) +
+  labs(
+    title = "Vocabulary patterns align more closely within the same part",
+    subtitle = "Pearson correlations of normalized word frequencies across translations and parts",
+    x = "Pearson correlation (axis begins at 0.95)",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    axis.text.y = element_text(size = 11)
+  )
+```
+
+
+### Interpreting Lexical Similarity
+
+The correlations were surprisingly high across all four comparisons, suggesting that the translations share very similar overall word-frequency patterns.
+
+What I found more interesting was that Gilbert and Smith were more similar when translating the same part of the novel (0.985 for Part One and 0.986 for Part Two) than when comparing the two parts within either translation (0.970 for Gilbert and 0.967 for Smith).
+
+This suggests that the transition between the novel's two parts may have a greater influence on vocabulary patterns than the differences between translators. It also fits with the changes observed in the earlier sentence-length and connective analyses.
+
+However, these correlations are heavily influenced by frequently occurring words, and the differences between the values are relatively small. I therefore see this as evidence of a shared vocabulary pattern rather than proof that the translators preserve the original style equally well.
+
+
+## Interpretation and Future Research
+
+### Bringing the Findings Together
+
+I started this exploration wanting to understand how Gilbert and Smith approach Camus's sparse, telegraphic writing style, and whether the differences between their translations change as the novel progresses.
+
+**Sentence length gave me the clearest starting point.** Gilbert generally uses longer sentences than Smith, but both translations show an increase in average sentence length between Part One and Part Two. Interestingly, this increase is somewhat larger in Smith's translation (approximately 15%) than in Gilbert's (approximately 11%). This suggests that both translations reflect a similar structural shift, although not to exactly the same degree.
+
+**Lexical diversity told a slightly different story.** Gilbert consistently has a higher Type-Token Ratio than Smith, but neither translation shows much change between the two parts. So while sentence length increases, vocabulary diversity remains relatively stable. This suggests that longer sentences do not necessarily correspond to more varied vocabulary.
+
+**The connective analysis added another dimension.** Both translations show an increase in expansion connectives in Part Two, suggesting more frequent explicit linking of additional information. Smith also shows a larger increase in comparison connectives, while Gilbert's use remains relatively stable. These differences may reflect how the translators connect ideas, although identifying a connective word does not necessarily establish its function in context.
+
+**Lexical distinctiveness was less straightforward.** TF-IDF identified words characteristic of each translation, and normalized frequencies revealed further differences. However, I struggled to identify a consistent stylistic pattern from individual words alone. This was a useful reminder that finding measurable differences is not the same as being able to explain their literary significance. There is room to suggest that Smith has a slightly larger focus on experiences, while Gilbert a larger focus on observation of objects, but it is a preliminary finding that needs further researching. 
+
+Finally, **lexical similarity produced an interesting contrast**. The vocabulary-frequency correlations were higher between Gilbert and Smith translating the same part (0.985–0.986) than between the two parts within either translation (0.967–0.970). This suggests that the division between the novel's parts is reflected in the vocabulary patterns of both translations. However, these are small differences between already very high correlations, and common words likely contribute substantially to the results.
+
+### What Can I Conclude?
+
+Taken together, the analyses suggest that Gilbert and Smith differ in several measurable aspects of their writing, but also follow some similar patterns as the novel progresses.
+
+The clearest differences concern sentence length, lexical diversity, and the use of connective expressions. At the same time, the two translations appear to reflect a shared shift between Part One and Part Two, particularly in sentence length and overall vocabulary-frequency patterns.
+
+I cannot conclude that either translation is more faithful to Camus's original style. What I can say is that the translations are not stylistically identical, and that some of their differences become more or less pronounced depending on which part of the novel is being examined.
+
+### Limitations
+
+There are several limitations to this exploration.
+
+First, I compared two English translations without directly analyzing the original French text. This means I can identify differences between Gilbert and Smith, but cannot establish which translator is closer to Camus's original language.
+
+Second, the measures used here capture only certain aspects of style. Sentence length does not fully describe syntactic complexity, TTR measures vocabulary diversity rather than literary complexity, and connective frequencies do not necessarily reveal how expressions function within sentences.
+
+Third, my analyses rely mostly on aggregated measurements. Comparing entire chapters or parts can reveal broader patterns, but it can also hide important differences within individual passages.
+
+Finally, the lexical similarity correlations are strongly influenced by frequently occurring words. They are useful for comparing overall frequency patterns, but should not be interpreted as direct measures of stylistic similarity or translation quality.
+
+### Next Steps
+
+My first priority would be to **incorporate Camus's original French text**. This would allow me to compare how changes in sentence length and structure develop in the original and whether Gilbert and Smith reproduce those changes.
+
+I would also like to examine **corresponding passages more closely**, particularly where the quantitative results suggest substantial differences. For example, I could identify chapters where sentence-length patterns diverge and compare how the same passages are constructed in each translation.
+
+A further step would be to investigate syntactic complexity beyond sentence length, including clause structure, coordination, and subordination. This could help distinguish genuinely complex sentence construction from sentences that are simply longer.
+
+Overall, this exploration helped me identify which quantitative measures seem most useful for studying translation style. Sentence structure and connective use provided more interpretable results than isolated word frequencies. The next stage would therefore combine these quantitative patterns with closer reading of selected passages and comparison with the French original.
+
