@@ -1,0 +1,53 @@
+text,part,weak_label,cv_pred,cv_prob_inner,sentence
+Camus,1,INNER,PHYSICAL,0.3289463403462667,Il m'a dit : « Vous ne voulez pas ? » J'ai répondu : « Non. » Il s'est interrompu et j'étais gêné parce que je sentais que je n'aurais pas dû dire cela.
+Camus,1,INNER,PHYSICAL,0.4756532431915625,"Je ne voyais plus rien et ne sentais que cet élan désordonné de la course, au milieu des treuils et des machines, des mats qui dansaient sur l'horizon et des coques que nous longions."
+Camus,1,PHYSICAL,INNER,0.5062231472706077,"À propos de Marie, il m'a dit : « Elle est épatante, et je dirai plus, charmante. » Puis je n'ai plus fait attention à ce tic parce que j'étais occupé à éprouver que le soleil me faisait du bien."
+Camus,2,INNER,PHYSICAL,0.44790283061253006,"J'ai réfléchi et j'ai dit que, plutôt que du regret véritable, j'éprouvais un certain ennui."
+Camus,2,PHYSICAL,INNER,0.5096621574327115,"À imaginer le bruit des premières vagues sous la plante de mes pieds, l'entrée du corps dans l'eau et la délivrance que j'y trouvais, je sentais tout d'un coup combien les murs de ma prison étaient rapprochés."
+Camus,2,PHYSICAL,INNER,0.584258013863497,"Comme le directeur ne comprenait pas la question, il lui a dit : « C'est la loi. » Puis le président a demandé à l'avocat général s'il n'avait pas de question à poser au témoin et le procureur s'est écrié : « Oh ! non, cela suffit », avec un tel éclat et un tel regard triomphant dans ma direction que, pour la première fois depuis bien des années, j'ai eu une envie stupide de pleurer parce que j'ai senti combien j'étais détesté par tous ces gens-là."
+Camus,2,INNER,PHYSICAL,0.4504817725285175,"J'ai senti alors quelque chose qui soulevait toute la salle et, pour la première fois, j'ai compris que j'étais coupable."
+Camus,2,INNER,PHYSICAL,0.48221281028327523,"Mais le procureur s'est redressé encore, s'est drapé dans sa robe et a déclaré qu'il fallait avoir l'ingénuité de l'honorable défenseur pour ne pas sentir qu'il y avait entre ces deux ordres de faits une relation profonde, pathétique, essentielle."
+Camus,2,PHYSICAL,INNER,0.5463449250533399,"Mais, il ne craignait pas de le dire, l'horreur que lui inspirait ce crime le cédait presque à celle qu'il ressentait devant mon insensibilité."
+Camus,2,PHYSICAL,INNER,0.710987579745464,"Car s'il m'est arrivé au cours de ma déjà longue carrière de réclamer des peines capitales, jamais autant qu'aujourd'hui, je n'ai senti ce pénible devoir compensé, balancé, éclairé par la conscience d'un commandement impérieux et sacré et par l'horreur que je ressens devant un visage d'homme où je ne lis rien que de monstrueux. » Quand le procureur s'est rassis, il y a eu un moment de silence assez long."
+Camus,2,INNER,PHYSICAL,0.36753104257285185,Mais je sentais mon cœur ferme et je n'ai même pas pu répondre à son sourire.
+Camus,2,INNER,PHYSICAL,0.40419918912284203,Il m'a semblé alors reconnaître le sentiment que je lisais sur tous les visages.
+Camus,2,INNER,PHYSICAL,0.48009709662963646,"De l'éprouver si pareil à moi, si fraternel enfin, j'ai senti que j'avais été heureux, et que je l'étais encore."
+Gilbert,1,INNER,PHYSICAL,0.29011271145286865,"I was feeling very comfortable; the coffee had warmed me up, and through the open door came scents of flowers and breaths of cool night air."
+Gilbert,1,PHYSICAL,INNER,0.5760456506698605,"I looked at the countryside, at the long lines of cypresses sloping up toward the skyline and the hills, the hot red soil dappled with vivid green, and here and there a lonely house sharply outlined against the light-and I could understand Mother's feelings."
+Gilbert,1,INNER,PHYSICAL,0.4676508277943822,After lunch I felt at loose ends and roamed about the little flat.
+Gilbert,1,PHYSICAL,INNER,0.5319219823573703,"When he saw me he was sympathetic and ""hoped I wasn't feeling too badly."
+Gilbert,1,INNER,PHYSICAL,0.3998649498572192,"He referred to her as ""your poor mother,"" and was afraid I must be feeling her death terribly."
+Gilbert,1,PHYSICAL,INNER,0.5289112932286353,"We swam a long way out, Marie and I, side by side, and it was pleasant feeling how our movements matched, hers and mine, and how we were both in the same mood, enjoying every moment."
+Gilbert,1,INNER,PHYSICAL,0.475029991059002,"We were all surprised at that, and Masson remarked that we'd had a very early lunch, but really lunch was a movable feast, you had it when you felt like it."
+Gilbert,1,PHYSICAL,INNER,0.5357976151372572,"""Well,"" Raymond said at last, ""if that's how you feel, I'd better say something insulting, and if he answers back I'll loose off."
+Gilbert,2,PHYSICAL,INNER,0.8135778779419914,I was tired of repeating the same story; I felt as if I'd never talked so much in all my life before.
+Gilbert,2,PHYSICAL,INNER,0.7482088402298991,"Of course, I realized it was absurd to feel like this, considering that, after all, it was I who was the criminal."
+Gilbert,2,PHYSICAL,INNER,0.5787944885319409,"I answered: ""Do you really think so?"" but chiefly because I felt it up to me to answer something."
+Gilbert,2,PHYSICAL,INNER,0.6247467304123299,"It was as serious as before; and that wasn't surprising, as just then I was feeling serious."
+Gilbert,2,PHYSICAL,INNER,0.6388729712813475,"His tone and the look of triumph on his face, as he glanced at me, were so marked that I felt as I hadn't felt for ages."
+Gilbert,2,PHYSICAL,INNER,0.5216660363628834,"His tone and the look of triumph on his face, as he glanced at me, were so marked that I felt as I hadn't felt for ages."
+Gilbert,2,PHYSICAL,INNER,0.6183530733082995,"But obviously he was rattled, and I had a feeling things weren't going well for me."
+Gilbert,2,PHYSICAL,INNER,0.5093061538733812,"The futility of what was happening here seemed to take me by the throat, I felt like vomiting, and I had only one idea: to get it over, to go back to my cell, and sleep ... and sleep."
+Gilbert,2,PHYSICAL,INNER,0.6056619562963403,"However, I could argue myself out of it, by picturing what would have been my feelings when my term was up, and death had cornered me."
+Gilbert,2,INNER,PHYSICAL,0.48992564060521454,"To feel it so like myself, indeed, so brotherly, made me realize that I'd been happy, and that I was happy still."
+Smith,1,PHYSICAL,INNER,0.5851033434859704,"Once they had sat down, most of them looked at me and nodded as if they felt embarrassed; their lips looked sucked in because they had no teeth; I couldn't tell whether they were acknowledging me or if their mouths were just twitching."
+Smith,1,INNER,PHYSICAL,0.44601820251797125,"Then I went home and slept a little because I'd had too much wine with lunch, and when I woke up, I felt like having a cigarette."
+Smith,1,PHYSICAL,INNER,0.6098789986523354,That was how I felt too.
+Smith,1,INNER,PHYSICAL,0.49122786313255584,"I got the feeling he was attracted to her, but she barely said a word to him."
+Smith,1,PHYSICAL,INNER,0.5317808654726836,I told him 'It felt good' and he agreed.
+Smith,1,PHYSICAL,INNER,0.7471604957089465,"That was true, but I hadn't felt like it."
+Smith,1,PHYSICAL,INNER,0.6246217302330185,Raymond seemed to feel better and talked about which bus we'd get home.
+Smith,1,PHYSICAL,INNER,0.5349931421123038,I instinctively felt for Raymond's gun.
+Smith,2,INNER,PHYSICAL,0.49730302458243386,"I would have liked to call him back, explain to him that I wanted his sympathy – not so that he would defend me better, but because it was natural to feel that way, so to speak."
+Smith,2,PHYSICAL,INNER,0.5045563115941634,I especially noticed that I made him feel uncomfortable.
+Smith,2,PHYSICAL,INNER,0.7716835202149007,But I was tired of telling the same story over and over again and felt like I'd never talked so much.
+Smith,2,INNER,PHYSICAL,0.22159974890622247,I wanted to feel the soft fabric of her dress and didn't exactly know what else I could hope for.
+Smith,2,PHYSICAL,INNER,0.5863019998427219,"When I imagined the sound of those first little waves beneath my feet, the sensation of water flowing over my body and the feeling of freedom this brought me, it struck me how much the walls of my prison had closed in on me."
+Smith,2,INNER,PHYSICAL,0.33312729169723415,"But I thought so much about a woman – women, about all the women I'd known, all the circumstances in which I'd made love to them – that I could feel their living presence in my prison cell, their faces arousing my desire."
+Smith,2,PHYSICAL,INNER,0.7889758052185601,"In any case, I felt that the traveller had sort of deserved what he got, because you should never joke around like that."
+Smith,2,INNER,PHYSICAL,0.3520667264215781,"However, and he was not afraid to say so, the horror which that crime aroused in him was almost overshadowed by the horror he felt at my cold indifference."
+Smith,2,PHYSICAL,INNER,0.7871075837569003,"Although there have been many times during my long career when I have been obliged to ask for the death sentence, never before have I felt this painful duty so justly counterbalanced or so strongly motivated by my awareness of a higher, sacred power and by the horror I feel when I look at the face of this man in whom I can distinguish nothing that is not monstrous."
+Smith,2,PHYSICAL,INNER,0.5625824604672364,"Although there have been many times during my long career when I have been obliged to ask for the death sentence, never before have I felt this painful duty so justly counterbalanced or so strongly motivated by my awareness of a higher, sacred power and by the horror I feel when I look at the face of this man in whom I can distinguish nothing that is not monstrous."
+Smith,2,INNER,PHYSICAL,0.13353077027528126,I had just dismissed the idea of winning my appeal and I could feel the blood flowing through me in calm waves.
+Smith,2,INNER,PHYSICAL,0.3645196619873002,I poured out all the feelings that surged up from the depths of my heart in waves of anger and joy.
+Smith,2,INNER,PHYSICAL,0.47602401680638284,"To feel it so like me, so like a brother, in fact, I understood that I had been happy, and I was still happy."

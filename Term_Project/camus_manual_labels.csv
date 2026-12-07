@@ -1,0 +1,21 @@
+part,chapter,sentence_id,form,manual_label,sentence
+1,1,4,sentiments,NONE,Sentiments distingués. » Cela ne veut rien dire.
+1,1,108,sentait,PHYSICAL,"Comme il se sentait valide, il s'était proposé pour cette place de concierge."
+1,1,224,sentiment,INNER,"Il m'a dit : « Vous comprenez, c'est un sentiment un peu puéril."
+1,1,309,sentais,PHYSICAL,"Moi, je sentais le sang qui me battait aux tempes."
+1,3,137,sentiment,INNER,"Ce qui l'ennuyait, « c'est qu'il avait encore un sentiment pour son coït »."
+1,3,155,sentait,INNER,Mais Raymond m'a dit qu'il ne se sentait pas capable de faire la lettre qu'il fallait et qu'il avait pensé à moi pour la rédiger.
+1,6,2,sentais,PHYSICAL,Je me sentais tout à fait vide et j'avais un peu mal à la tête.
+1,6,11,senti,PHYSICAL,Je me suis senti mieux et je me suis aperçu que j'avais faim.
+1,6,73,sentions,INNER,"Avec Marie, nous nous sommes éloignés et nous nous sentions d'accord dans nos gestes et dans notre contentement."
+2,1,44,sentiments,INNER,Il m'a demandé s'il pouvait dire que ce jour-là j'avais dominé mes sentiments naturels.
+2,3,7,sentait,PHYSICAL,Les deux gendarmes m'ont fait entrer dans une petite pièce qui sentait l'ombre.
+2,3,84,sentais,PHYSICAL,Je sentais les regards du plus jeune d'entre eux et de la petite automate.
+2,3,88,senti,INNER,J'ai compris qu'il allait encore parler de maman et j'ai senti en même temps combien cela m'ennuyait.
+2,3,227,sentir,INNER,"Dans l'obscurité de ma prison roulante, j'ai retrouvé un à un, comme du fond de ma fatigue, tous les bruits familiers d'une ville que j'aimais et d'une certaine heure où il m'arrivait de me sentir content."
+2,3,229,sentais,INNER,"Oui, c'était l'heure où, il y avait bien longtemps, je me sentais content."
+2,4,60,senti,PHYSICAL,"Mais il a été beaucoup plus long que lorsqu'il parlait de mon crime, si long même que, finalement, je n'ai plus senti que la chaleur de cette matinée."
+2,4,95,senti,INNER,"Car enfin, s'il fallait donner une preuve de l'utilité et de la grandeur de ces institutions, il faudrait bien dire que c'est l'État lui-même qui les subventionne. » Seulement, il n'a pas parlé de l'enterrement et j'ai senti que cela manquait dans sa plaidoirie."
+2,5,106,sentais,INNER,"À ce moment, ce qui me gênait un peu dans mon raisonnement, c'était ce bond terrible que je sentais en moi à la pensée de vingt ans de vie à venir."
+2,5,118,sentir,PHYSICAL,Je venais de rejeter mon pourvoi et je pouvais sentir les ondes de mon sang circuler régulièrement en moi.
+2,5,275,sentir,INNER,"Si près de la mort, maman devait s'y sentir libérée et prête à tout revivre."

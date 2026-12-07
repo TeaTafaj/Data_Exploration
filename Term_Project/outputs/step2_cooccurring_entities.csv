@@ -1,0 +1,26 @@
+text,shared_label,entity,n
+Gilbert,PERSON,Marie,19
+Smith,PERSON,Marie,17
+Camus,PERSON,Marie,9
+Smith,PERSON,Raymond,9
+Gilbert,PERSON,Masson,8
+Smith,PERSON,Masson,7
+Gilbert,PERSON,Raymond,4
+Camus,PERSON,Raymond,3
+Gilbert,PERSON,Mother,2
+Gilbert,ORG,Home,2
+Camus,PERSON,Messieurs,2
+Smith,PLACE,Céleste,2
+Camus,PLACE,État,1
+Gilbert,PERSON,Meursault,1
+Camus,PERSON,Masson,1
+Camus,PLACE,Sentiments,1
+Gilbert,PERSON,café,1
+Gilbert,PLACE,Home,1
+Gilbert,PLACE,Mother,1
+Gilbert,PLACE,Pérez,1
+Smith,ORG,Céleste,1
+Smith,ORG,State,1
+Smith,PERSON,Emmanuel,1
+Camus,PLACE,Palais de justice,1
+Camus,PERSON,Thomas Pérez,1

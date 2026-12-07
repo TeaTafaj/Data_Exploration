@@ -1,0 +1,99 @@
+text,shared_label,entity,n
+Smith,PERSON,Raymond,95
+Camus,PERSON,Raymond,90
+Gilbert,PERSON,Raymond,85
+Gilbert,PERSON,Marie,73
+Smith,PERSON,Marie,71
+Camus,PERSON,Marie,71
+Smith,PERSON,Masson,33
+Gilbert,PERSON,Masson,31
+Camus,PERSON,Masson,29
+Gilbert,ORG,Home,14
+Camus,PERSON,Pérez,14
+Gilbert,ORG,Salamano,13
+Smith,ORG,Salamano,13
+Gilbert,PERSON,Mother,12
+Gilbert,PLACE,Céleste,11
+Gilbert,PLACE,Paris,10
+Camus,PERSON,Céleste,10
+Smith,PLACE,Céleste,9
+Camus,PERSON,Messieurs,9
+Camus,PERSON,Emmanuel,7
+Smith,PERSON,Emmanuel,7
+Gilbert,PLACE,Pérez,7
+Gilbert,PERSON,Pérez,6
+Smith,PERSON,Pérez,6
+Camus,PERSON,Meursault,6
+Camus,PLACE,Paris,6
+Camus,PERSON,Salamano,6
+Smith,PLACE,Paris,6
+Smith,PLACE,Algiers,5
+Smith,PLACE,Pérez,5
+Gilbert,PERSON,Emmanuel,5
+Smith,PERSON,Salamano,5
+Camus,PLACE,Alger,5
+Gilbert,PLACE,Algiers,5
+Camus,PERSON,Monsieur,4
+Gilbert,PLACE,Marengo,4
+Smith,PERSON,Meursault,4
+Smith,PLACE,Marengo,4
+Smith,PERSON,Monsieur Pérez,4
+Gilbert,PERSON,Salamano,3
+Smith,ORG,State,3
+Gilbert,PLACE,Mother,3
+Gilbert,ORG,Fernandel,3
+Camus,PERSON,Thomas Pérez,3
+Gilbert,PERSON,Sintès,3
+Smith,ORG,Fernandel,3
+Camus,PERSON,Fernandel,3
+Gilbert,PERSON,café,3
+Smith,PERSON,Bastard,2
+Camus,PLACE,Parisienne,2
+Gilbert,PERSON,Meursault,2
+Gilbert,PLACE,Emmanuel,2
+Camus,PLACE,maman,2
+Gilbert,ORG,Céleste,2
+Gilbert,PLACE,Panama,2
+Gilbert,ORG,I.,2
+Gilbert,PLACE,Home,2
+Smith,PERSON,Monsieur Meursault,2
+Camus,PLACE,Arabes,2
+Smith,PLACE,Czechoslovakia,2
+Smith,PERSON,Thomas Pérez,2
+Gilbert,PERSON,Mme Masson,2
+Smith,PLACE,Monsieur Meursault,2
+Camus,PLACE,Bonsoir,2
+Smith,PLACE,panama,2
+Camus,PLACE,Charogne,2
+Camus,ORG,Salaud,2
+Camus,PLACE,Maman,2
+Camus,ORG,MM.,2
+Gilbert,PERSON,Thomas Pérez,2
+Gilbert,PLACE,France,1
+Gilbert,PLACE,Czechoslovakia,1
+Gilbert,PLACE,Monsieur Meursault,1
+Camus,ORG,Céleste,1
+Smith,PLACE,Salamano,1
+Smith,PLACE,Monsieur,1
+Smith,PERSON,van,1
+Smith,ORG,the Rue de Lyon,1
+Smith,ORG,the Parade Ground,1
+Smith,ORG,the Legion of Honour,1
+Smith,ORG,the Crown Court,1
+Smith,ORG,grey flannel,1
+Smith,ORG,Marie 'Mademoiselle',1
+Smith,ORG,Céleste,1
+Gilbert,ORG,"society""-a",1
+Camus,PLACE,Attends,1
+Camus,PLACE,Champ de Manoeuvres,1
+Camus,PLACE,Magnifique,1
+Camus,PLACE,Marengo,1
+Camus,ORG,Taisez,1
+Gilbert,ORG,Time,1
+Gilbert,ORG,We-Masson,1
+Gilbert,ORG,people?-all,1
+Camus,ORG,Légion d'honneur,1
+Gilbert,ORG,the Assize Court,1
+Gilbert,ORG,the Cause List,1
+Gilbert,ORG,the Forwarding Department,1
+Smith,PLACE,the “King of the Escape Artists,1

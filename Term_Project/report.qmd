@@ -1,0 +1,249 @@
+---
+title: "How Meursault Feels"
+subtitle: "The Concept of \"Feel\" in Camus's *L'Étranger* and Two English Translations"
+author: "Tea Tafaj"
+date: "December 2026"
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-depth: 2
+    toc-title: "Contents"
+    number-sections: true
+    embed-resources: true
+    theme: cosmo
+    fig-cap-location: bottom
+    tbl-cap-location: top
+---
+
+::: {.callout-note appearance="minimal"}
+**IDS 570: Text as Data, Term Project.** Code: [github.com/TeaTafaj/Data_Exploration](https://github.com/TeaTafaj/Data_Exploration), folder `Term_Project`. The concept analysis is in `term_project.ipynb`, the style measures in `style_comparison.ipynb`, and data preparation in `prepare_texts.py`.
+:::
+
+# Introduction
+
+*L'Étranger* is a very short novel that builds a whole personality out of very plain sentences. Camus's "telegraphic" style gives Meursault his character: sentences stand alone, one after another, and rarely explain how one event leads to the next. Meursault reports what happened and what he did, but seldom says *this happened, so I did that*. The absence of consequence is part of who he is. Sartre described each sentence of the novel as "an island" (Bres, 2020).
+
+Yet in little more than a hundred pages Meursault changes. The detached man of Part One, who registers the sun, the heat and Marie's body, becomes in Part Two a prisoner who is questioned, judged and finally reflects on his life and death. Camus conveys this transformation through small shifts in the text rather than through explicit commentary, and readers and translators have long argued that this is hard to carry out of French. Even the first sentence, *Aujourd'hui, maman est morte*, has been called a translation problem that no English version had fully solved (Bloom, 2012).
+
+**Why "feel".** To follow Meursault's transformation, this project focuses on one concept whose meaning can move with him: **feel**. "Feel" can name a **physical sensation** ("I could feel my forehead swelling under the sun") or an **inner state** ("I felt that I had been happy"). If Meursault moves from the body toward reflection, the balance between these two meanings should shift between the two parts. French makes the question sharper. It distinguishes *sentir* (to sense, perceive, also to smell) from *ressentir* and *éprouver* (to feel an emotion), while English "feel" covers all of them. Camus nonetheless uses *sentir* almost everywhere, even for inner states (*ressentir* and *éprouver* together appear only five times). How the translators handle this one verb is therefore a small, measurable window onto how they handle Meursault's change.
+
+The concept is extracted as *feel, feels, felt, feeling(s)* in English, and *sentir, ressentir, éprouver* and the noun *sentiment(s)* in French.
+
+**Central question:** what meanings of "feel" exist in the three texts, how do they change between the two parts of the novel, and do the translators reproduce Camus's pattern?
+
+**Central claim.** In all three texts, feeling turns inward between Part One and Part Two: from a body among friends to a mind questioned by others. In Camus, however, *sentir* stays one faculty that is both bodily and mental. The translators split it: they add "feel" to physical states in Part One, and replace some of Camus's *sentir* with "realize" or "understand" in Part Two. The turn inward is about as large in Camus as in the translations, but the translations start from a more physical Part One, so Meursault's change looks sharper in English.
+
+# Corpus and Context
+
+| Text | Language | First published | Edition used |
+|---|---|---|---|
+| Albert Camus, *L'Étranger* | French | 1942 | Folio, Gallimard (2011) |
+| Stuart Gilbert, *The Stranger* | English | 1946 | First English translation |
+| Sandra Smith, *The Outsider* | English | 2012 | Penguin Modern Classics |
+
+: The corpus {#tbl-corpus}
+
+**Why this corpus.** *L'Étranger* is famous for a style that seems to do almost nothing: short sentences, few links between them, and a narrator who reports events without explaining them. Translating that style is a real problem, because English pulls toward connection and explanation. The novel also has a built-in division: Part One leads to the murder, and Part Two follows the arrest, trial and prison. This gives a natural test of whether style and meaning change within the book.
+
+**Background.** Camus published the novel with Gallimard in 1942, in occupied France. Gilbert's 1946 translation was the first in English and remained the standard English version for decades. The two translations studied here were chosen because they are described as quite different adaptations: Gilbert's is often said to smooth Camus's prose into more conventional English, while Smith's 2012 version, the most recent major translation, is presented as staying closer to Camus's rhythm and voice. 
+
+**Suitability for NLP.** The texts are digitised e-book files. The scanned 1980 French edition had heavy OCR errors and was replaced by the clean 2011 e-book; Gilbert's file had to be converted from Windows-1252 to UTF-8; front and back matter, e-book links and running page headers were removed; and the first and last sentence of all 33 chapters were checked by eye. Punctuation and stopwords were kept because they carry style. The result is three comparable texts of 34,628 (Camus), 36,636 (Gilbert) and 34,058 (Smith) words. The texts are under copyright and are used for class purposes only, no further publishing is allowed.
+
+# Literature Review
+
+This project sits between two literatures: criticism of Camus's style and its translation, and NLP methods for reading meaning from context.
+
+**Camus's style.** Barthes (1953) credits *L'Étranger* with inaugurating a "white" or "zero-degree" writing: a neutral, colourless prose that seems to refuse the usual devices of literary style. Bres (2020), building on Sartre's 1943 remark that each sentence of the novel is "an island", shows how Camus's narrative *passé composé* closes each event on itself and isolates sentences from one another, and studies how translators into languages without that tense handle it. Together they explain why connectives and sentence boundaries are a natural place to measure Camus's style: the style is defined by what it leaves unlinked.
+
+**The translator's signal.** Rybicki (2012) finds that stylometric methods based on frequent words usually group translations with their original author, not their translator: translators are "almost invisible" in word frequencies. The midpoint exploration found the same for Gilbert and Smith. This raises the question tested here: do translators become visible in how they render a meaning-bearing concept and the links between sentences?
+
+**Contextual embeddings and word sense.** Wiedemann et al. (2019) show that BERT places the different senses of a polysemous word in distinct regions of its embedding space, so that a simple classifier on these vectors performs well at word sense disambiguation. This is the basis for using BERT vectors of "feel" to separate physical from inner uses.
+
+**Named entities in difficult texts.** Ehrmann et al. (2023) show that NER systems trained on modern news degrade on texts that differ from their training data in spelling, OCR quality, genre and period, and that label sets differ between tools. Both problems apply here: the French and English spaCy models use different labels, and literary dialogue confuses them. NER output is therefore treated as evidence to be checked, not as ground truth.
+
+Together, these studies justify the design: a stylistic hypothesis from Camus criticism (meaning and links withheld, then supplied), a translation hypothesis from stylometry (translators visible in specific choices, not in overall frequencies), and NLP methods used with their known limits.
+
+# Step 1: Concept and Data Preparation
+
+**Extraction.** English: *feel, feels, felt, feeling, feelings*, excluding "felt hat" (the fabric). French: all forms of *sentir* and *ressentir*, *éprouver*, and the noun *sentiment(s)*, which matches English *feeling(s)*. The noun *sens* ("meaning", as in *dans un sens*) was excluded: all 14 bare occurrences in the novel are the noun. A check of every French word beginning with *sent-*, *ressent-* or *éprouv-* confirmed that no other form was missed.
+
+**Unit of analysis.** The sentence containing the word plus one sentence before and after. One sentence is often too short to show what is felt ("That was how I felt too"); a wider window mixes several moments.
+
+| Text | Part One | Part Two | Total | Per 1,000 words, Part One | Per 1,000 words, Part Two |
+|---|---|---|---|---|---|
+| Camus | 27 | 30 | 57 | 1.58 | 1.71 |
+| Gilbert | 44 | 55 | 99 | 2.41 | 2.99 |
+| Smith | 53 | 47 | 100 | 3.15 | 2.73 |
+
+: Occurrences of the concept {#tbl-occ}
+
+![Occurrences per 1,000 words, by chapter.](outputs/step1_feel_by_chapter.png){#fig-occ}
+
+**Initial patterns.**
+
+- **The translators add "feel".** Both use the concept nearly twice as often as Camus. So "felt" often renders a French verb other than *sentir*: Camus's *j'étais à moitié endormi par ce soleil* ("I was half asleep from this sun") becomes "made me feel half asleep" (Gilbert) and "was making me feel drowsy" (Smith).
+- **The trends differ.** Camus and Gilbert use the concept slightly more in Part Two; Smith uses it less. Frequency alone cannot say whether the *kind* of feeling changes, which Steps 3 and 4 test.
+- **Feeling peaks at the beach and the murder** (Part One, chapter VI) in all three texts, most sharply in Smith (@fig-occ).
+- **Gilbert turns feeling into a noun; Smith keeps it a verb.** Gilbert uses *feeling(s)* 28 times against 12 in Smith, while Smith uses *felt* 56 times against Gilbert's 39. The difference matters: as a verb, feeling is something Meursault *does* ("I felt"); as a noun, it becomes something he *has* or observes ("I had a feeling", "my feelings"). Where Camus writes *il me semblait qu'elle ne s'arrêterait jamais* ("it seemed to me she would never stop"), Gilbert has "one had a feeling she would never stop" and Smith "I felt she would never stop". Both turn *it seemed* into feeling, but Gilbert's version is more distant: a noun, and even an impersonal "one".
+
+# Step 2: Named Entity Recognition
+
+spaCy's `en_core_web_sm` was run on the translations and `fr_core_news_sm` on the French, with labels mapped to shared categories (PERSON = PERSON/PER; PLACE = GPE/LOC/FAC). **The focus entities are PERSON and PLACE**: is feeling tied to other characters or to settings?
+
+| Label | Camus | Gilbert | Smith |
+|---|---|---|---|
+| PERSON / PER | 286 | 241 | 245 |
+| GPE + LOC + FAC | 46 | 52 | 38 |
+| ORG | 7 | 51 | 26 |
+| MISC (French only) | 70 | – | – |
+
+: Entity frequencies, whole novel {#tbl-ner}
+
+The most frequent people are the same in all three texts: Raymond (85–95 mentions), Marie (71–73) and Masson (29–33). Named places are few: Paris, Algiers and Marengo.
+
+| Text | Contexts with a PERSON, Part One | Part Two | Contexts with a PLACE, Part One | Part Two |
+|---|---|---|---|---|
+| Camus | 41% | 10% | 4% | 7% |
+| Gilbert | 45% | 7% | 5% | 2% |
+| Smith | 40% | 11% | 4% | 0% |
+
+: Entities inside the "feel" contexts {#tbl-cooc}
+
+**Interpretation.** In Part One, "feel" lives among people; in Part Two it is almost always alone. The person most often near "feel" is **Marie** (19 contexts in Gilbert, 17 in Smith, 9 in Camus), and with her the feeling is physical: *Sous ma nuque, je sentais le ventre de Marie battre doucement*, "I could feel Marie's stomach rising and falling gently under my head" (Gilbert). Other examples follow the same pattern. On the beach with Masson, Smith's Meursault says "The sand was starting to feel warm under my feet"; swimming with Marie, "Her tongue felt cool against my lips." When other people's feelings appear in Part One, they are attached to named characters too: Raymond "didn't feel up to writing the kind of letter that was needed" (Gilbert). In Part Two, named people disappear from the contexts. They are replaced by unnamed roles (the magistrate, the prosecutor, the chaplain) that NER does not tag. So different entities do correspond to different uses: named friends go with physical feeling, unnamed officials with questioned, inner feeling.
+
+**Limitations of NER here.** Céleste, the café owner, is tagged as a *place* in both translations (11 and 9 times); Salamano is tagged as an organisation. Meursault's mother is tagged only in Gilbert ("Mother"), never in Smith ("my mother", "Mama"), and only twice in French, as a location. Capitalised words in French dialogue become entities (*Messieurs*, *Bonsoir*, *Taisez*), and the letter formula *Sentiments distingués* is tagged as a place. Most importantly, the settings that shape physical feeling (the sun, the sea, the beach, the cell) are common nouns, so NER cannot see them.
+
+
+# Step 3: Contextual Meaning with BERT
+
+Each of the 256 occurrences was embedded with multilingual BERT (Devlin et al., 2019; `bert-base-multilingual-cased`), which places French and English in one space: the target word's vector, averaged over its sub-word tokens and the last four layers. Each language's mean vector was subtracted so that French and English contexts can be compared (Libovický et al., 2020). The vectors were clustered with k-means and plotted with PCA.
+
+![Embeddings of "feel" / "sentir", coloured by part (left) and by cluster (right).](outputs/step3_embedding_pca.png){#fig-pca}
+
+**Structure.** Silhouette scores are low and flat for every k from 2 to 5 (0.062–0.074), so there are no sharply separated senses; the simplest partition, k = 2, was used. The two clusters line up almost perfectly with **construction**, not meaning:
+
+| Cluster | Forms | Construction | Examples |
+|---|---|---|---|
+| A (140) | *feel, feeling(s), senti, sentir, sentiment(s)* | feel + object: perceiving something | "I could feel Marie's stomach rising and falling"; *c'était bon de sentir la nuit d'été couler sur nos corps bruns* |
+| B (116) | *felt* (92 of 95 English cases), *sentais, sentait* | felt + state, or "felt as if" | "I felt hot in my black clothes"; *Et je sentais le sommeil me gagner* |
+
+: The two BERT clusters {#tbl-clusters}
+
+Both clusters contain physical and inner uses (A: 36 inner and 67 physical by the weak labels of Step 4; B: 31 and 45). BERT's largest source of variation is therefore *ways* of feeling (perceiving an object versus being in a state), not *kinds* of feeling. One detail is striking: mBERT places Camus's imperfect *sentais* with English *felt*, and his *passé composé* *j'ai senti* with "feel", separating the French tenses without being told.
+
+**Do the translators change the way Camus does?** For each text, Part One's average vector was subtracted from Part Two's. The cosine between two texts' shift vectors measures whether they change in the same direction; as a baseline, part labels were shuffled 500 times within each text.
+
+| Pair | Cosine of shifts |
+|---|---|
+| Gilbert and Smith | 0.50 |
+| Camus and Smith | 0.34 |
+| Camus and Gilbert | 0.18 |
+| Shuffled baseline, 95th / 99th percentile | 0.21 / 0.30 |
+
+: Direction of change between the parts {#tbl-shift}
+
+**Reading the table.** Gilbert and Smith change in the same direction as each other (0.50). **Smith's change also resembles Camus's** (0.34, higher than 99% of shuffled comparisons), while **Gilbert's barely does** (0.18, within the range of chance). In other words, the way "feel" is used shifts between the parts in Smith much as it does in Camus; in Gilbert the shift has a different shape. This agrees with the sentence-length profiles in the style section, where Smith also tracks Camus more closely (correlation 0.90 against 0.73). One caution: since the vectors mostly encode construction, "resembles Camus" here means mainly that Smith's *ways* of using "feel" (perceiving versus being in a state) shift like Camus's, not necessarily the meanings.
+
+# Step 4: Supervised Classification
+
+**Meanings.** PHYSICAL: bodily sensation and the physical world. INNER: emotion, mood or judgment.
+
+**Weak labelling.** Each context was labelled from two bilingual keyword lists, after removing the target word. PHYSICAL cues include *sun, heat, sweat, skin, tired, cold, light, sea, forehead* (*soleil, chaleur, sueur, peau, fatigué, front*…); INNER cues include *happy, sorry, guilty, afraid, love, alone, regret* (*heureux, coupable, peur, seul, regret*…) and the constructions "felt that / as if" and *sentir que*. A context took the label with more hits; ties stayed unlabelled. This gave 179 labelled contexts (67 INNER, 112 PHYSICAL; at least 17 per class even in the French). The 20 unlabelled French contexts were also **labelled by hand**.
+
+| Model (5-fold cross-validation) | Accuracy | F1, PHYSICAL | F1, INNER |
+|---|---|---|---|
+| mBERT vectors + logistic regression | 0.71 | 0.76 | 0.63 |
+| TF-IDF + logistic regression (English, labelling keywords removed) | 0.75 | 0.82 | 0.62 |
+| mBERT trained on English, tested on French | 0.68 | 0.73 | 0.60 |
+| Majority-class baseline | 0.63 | – | – |
+
+: Classifier performance {#tbl-clf}
+
+![Confusion matrix of the mBERT classifier (cross-validation).](outputs/step4_confusion_matrix.png){#fig-cm width=55%}
+
+Both models beat the baseline, and inner uses are harder to recognise: the mBERT model finds 45 of 67 inner contexts but also calls 30 physical contexts inner (@fig-cm). A model trained only on the translations labels Camus's French at 68% (French baseline 54%), so the distinction is shared across languages.
+
+![Words that push a context towards PHYSICAL or INNER (TF-IDF model, labelling keywords excluded).](outputs/step4_tfidf_features.png){#fig-feat width=70%}
+
+**Features.** PHYSICAL contexts go with *beach, sand, swam, window, stood*: the Sunday at the beach. INNER contexts go with *told, replied, explained, question, prison, justice* and *mother*, plus "felt like" (desire). Inner feeling appears mainly when **someone asks Meursault about it**: "He went on to ask if I had felt grief on that 'sad occasion.'" Some features are noise (*lunch, coffee*), a reminder that 142 English contexts is a small training set.
+
+**Where the model fails.** About half of the 52 disagreements are errors in the weak labels: body words in an emotional sentence ("the horror I feel when I look at the face of this man" was labelled PHYSICAL because of *face*). The real failures are passages where body and emotion are fused ("I could feel the blood flowing through me in calm waves"; *je sentais mon cœur ferme*), and the model is unsure on them (probabilities near 0.5).
+
+| Text | Estimate | INNER, Part One | INNER, Part Two |
+|---|---|---|---|
+| Camus | Keyword labels | 33% | 58% |
+| Camus | Keyword + hand labels | 38% | 60% |
+| Camus | Keyword + model labels | 44% | 47% |
+| Gilbert | Keyword labels | 22% | 53% |
+| Gilbert | Keyword + model labels | 27% | 55% |
+| Smith | Keyword labels | 15% | 59% |
+| Smith | Keyword + model labels | 25% | 60% |
+
+: Share of INNER uses by part {#tbl-inner}
+
+![Share of INNER "feel" by part (keyword labels; dashed: Camus with hand labels).](outputs/step4_inner_share_by_part.png){#fig-inner width=75%}
+
+**Applying the model.** The mBERT model was then trained on all 179 labelled contexts and applied to the 77 that the keywords could not label. @tbl-inner shows the share of INNER uses with and without these predictions.
+
+**All three texts turn inward; the translations start from a more physical Part One.** For Camus, keyword and hand labels agree: about 35% inner in Part One, 60% in Part Two. The flat model-based estimate comes from errors on the French. On the 19 unlabelled French contexts, the model agrees with the hand labels 13 times, and four of its six errors are emotional states it calls PHYSICAL, such as *je me sentais content* ("I felt happy"). The model learned mostly from English, where "felt + state" is usually bodily because the translators added "I felt hot", "I felt drowsy". **The translators' added "feel" teaches the classifier that a feeling state is a body state**, and it then misreads Camus.
+
+French also states bodily conditions without *sentir* (*j'avais chaud*, "I was hot"; *j'étais fatigué*, "I was tired"), and these words do decline in Camus: *content(e)/contentement* 20 → 3, *chaud(e)* 8 → 2, *fatigué(e)/fatigue* 11 → 7. Camus's Meursault becomes less bodily too, but Camus expresses Part One's physicality mostly *outside* the word *sentir*.
+
+# Style Across the Three Texts
+
+Following suggestions from the proposal discussion, the midpoint's style measures were extended to the French (`style_comparison.ipynb`). Since French and English count words differently, these measures compare change within each text.
+
+![Average sentence length by chapter.](outputs/style_sentence_length_by_chapter.png){#fig-sent}
+
+**Sentence length.** All three texts write longer sentences in Part Two: Camus +13%, Gilbert +11%, Smith +15%. Chapter by chapter, Smith follows Camus closely (correlation 0.90); Gilbert evens out the peaks and dips (0.73). At the ending Camus returns to short sentences (14.3 words), Smith nearly follows (15.1), Gilbert does not (16.9). The number of sentences is also close: Gilbert has 6.4% more sentences than Camus and Smith 7.1% more, while the two translations differ from each other by less than 1%. Both translators largely keep Camus's sentence boundaries, so Gilbert's longer sentences come from adding words *within* sentences rather than from merging them.
+
+![Connectives per 1,000 words.](outputs/style_connectives.png){#fig-conn}
+
+**Connectives.** Only connectives with a clear function in both languages were counted; ambiguous ones (*alors, comme, as, since*) were left out on both sides.
+
+- **Camus becomes more causal in Part Two** (2.4 → 3.5 per 1,000 words, +50%). The growth comes from *donc* (0 → 10), *car* (1 → 9) and *puisque* (1 → 8), mostly in the last chapter: Meursault's own reasoning about his death (*Eh bien, je mourrai donc*, "well then, I will die") and the chaplain's questions. Meanwhile his everyday *parce que* falls (35 → 28). Logical reasoning enters the narrative only at the end, when Meursault faces death and is pressed to explain himself.
+- **Smith adds causal links; Gilbert removes them.** Smith's Part One has 2.3 times Camus's rate (47 *because* against 35 *parce que*, plus a linking *so*). Gilbert has only 10 *because* and often turns *parce que* into a softer *as* clause: "I wasn't thinking of anything, as all that sunlight… made me feel half asleep."
+- **Additive *et* / *and* falls by about a quarter** in all three texts, and the translators match Camus almost exactly. Contrast connectives stay flat.
+
+**Tense.** Bres (2020) argues that the *passé composé* closes each event on itself; English renders it with the simple past. The BERT clusters (Step 3) show a trace of this, but a real study of tense would need sentence alignment.
+
+# Synthesis
+
+| Passage | Camus | Gilbert (1946) | Smith (2012) |
+|---|---|---|---|
+| Beach walk, I.VI | *j'étais à moitié endormi par ce soleil* | "made me **feel** half asleep" | "was making me **feel** drowsy" |
+| The murder, I.VI | *Je ne **sentais** plus que les cymbales du soleil sur mon front* | "I was **conscious** only of the cymbals of the sun" | "All I could **feel** was the sun crashing like cymbals" |
+| Lawyer's question, II.I | *j'avais un peu perdu l'habitude de m'interroger* | "lost the habit of noting my **feelings**" | "lost the habit of analysing my **emotions**" |
+| The trial, II.III | *j'ai **senti** combien j'étais détesté* | "I'd **realized** how all these people loathed me" | "I could **sense** how much all these people hated me" |
+| The ending, II.V | *j'ai **senti** que j'avais été heureux* | "made me **realize** that I'd been happy" | "I **understood** that I had been happy" |
+
+: Five passages across the three texts {#tbl-close}
+
+**What meanings of "feel" exist, and how are they structured?** There are two main meanings, physical sensation and inner state, organised by the novel's two parts, its social settings and its grammar. Physical feeling belongs to Part One, to the beach and the sun, and to Marie (NER, classifier features); it is typically the perception of something ("I could feel Marie's stomach"). Inner feeling belongs to Part Two, to prison and the courtroom, and to questions from others (classifier features); it is typically a state or impression ("I felt as if…"). BERT shows, however, that these constructions do not divide the two meanings cleanly: both appear in each.
+
+**How the translators reshape it.** The close reading shows three moves. First, they **add bodily "feel"** where Camus simply states a condition (passage 1), which makes their Part One more physical. Second, they **supply emotion words Camus withholds**: Meursault says he has lost the habit of *questioning himself*, and both translators make it a statement about "feelings" or "emotions" (passage 3). Third, at the moments of recognition (passages 2, 4, 5), Camus uses *sentir*: Meursault knows through his body that he is hated, that he had been happy. Smith keeps a sensory verb twice but ends with "understood"; Gilbert switches to a cognitive verb each time.
+
+**Central claim.** All three texts turn inward between the parts, and causal reasoning arrives late in Camus, through questioning and the approach of death. Camus keeps feeling and knowing in one bodily verb. The translators separate them: more body in Part One, more mind in Part Two. Smith stays closer to Camus's rhythm and to the direction of his change, but adds causal links from the start; Gilbert smooths the rhythm and replaces sensation with interpretation. This fits Rybicki's finding: translators are nearly invisible in frequent words, as the midpoint showed, but they become visible in how they render one meaning-bearing concept and the links between sentences.
+
+# Limitations and Next Steps
+
+- **Small French sample.** Camus has 57 occurrences (27 and 30 per part), so the French shares move with a few contexts. The hand-checked estimate is preferred for Camus.
+- **Noisy weak labels.** Only the unlabelled French contexts were checked by hand; checking the 40 exported English contexts (`step4_weak_label_check.csv`) would measure the label error rate.
+- **Overlapping meanings.** Many uses are both physical and inner. A third category, or a probability scale, might fit the novel better.
+- **No sentence alignment.** The close-reading passages were matched by hand. Aligning the three texts would allow every *sentir*, every added "feel" and every inserted connective to be counted directly, and would make a proper study of tense possible.
+- **One concept.** *Penser* and *comprendre* would test whether the cognitive verbs that replace *sentir* in the translations also grow over the novel.
+
+# References
+
+- Barthes, R. (1953). *Le Degré zéro de l'écriture*. Paris: Seuil. English translation by A. Lavers and C. Smith, *Writing Degree Zero*, Jonathan Cape, 1967.
+- Bloom, R. (2012). Lost in translation: What the first line of "The Stranger" should be. *The New Yorker*, Page-Turner blog, May 2012.
+- Bres, J. (2020). [Passé composé et insularisation phrastique dans *L'Étranger* d'A. Camus](https://www.benjamins.com/catalog/lis.35.03bre). In *The Expression of Tense, Aspect, Modality and Evidentiality in Albert Camus's L'Étranger and Its Translations*, 40–58. John Benjamins.
+- Devlin, J., Chang, M.-W., Lee, K. and Toutanova, K. (2019). [BERT: Pre-training of deep bidirectional transformers for language understanding](https://aclanthology.org/N19-1423/). *Proceedings of NAACL-HLT 2019*, 4171–4186.
+- Ehrmann, M., Hamdi, A., Linhares Pontes, E., Romanello, M. and Doucet, A. (2023). [Named entity recognition and classification in historical documents: A survey](https://arxiv.org/abs/2109.11406). *ACM Computing Surveys*, 56(2).
+- Libovický, J., Rosa, R. and Fraser, A. (2020). [On the language neutrality of pre-trained multilingual representations](https://aclanthology.org/2020.findings-emnlp.150/). *Findings of EMNLP 2020*, 1663–1674.
+- Rybicki, J. (2012). The great mystery of the (almost) invisible translator: Stylometry in translation. In M. P. Oakes and M. Ji (eds.), *Quantitative Methods in Corpus-Based Translation Studies*, 231–248. John Benjamins.
+- Sartre, J.-P. (1943). Explication de *L'Étranger*. *Cahiers du Sud*; reprinted in *Situations I*, Gallimard, 1947, 99–121. (Cited through Bres, 2020.)
+- Wiedemann, G., Remus, S., Chawla, A. and Biemann, C. (2019). [Does BERT make any sense? Interpretable word sense disambiguation with contextualized embeddings](https://arxiv.org/abs/1909.10430). *Proceedings of KONVENS 2019*.
+
+**Texts.** Camus, A. *L'Étranger* (1942), Folio, Gallimard, 2011. Camus, A., trans. S. Gilbert, *The Stranger* (1946). Camus, A., trans. S. Smith, *The Outsider*, Penguin Modern Classics, 2013.

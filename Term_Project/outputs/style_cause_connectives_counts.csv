@@ -1,0 +1,18 @@
+text,connective,Part One,Part Two
+Camus,c'est pourquoi,0,1
+Camus,car,1,9
+Camus,donc,0,10
+Camus,parce que,35,28
+Camus,puisque,1,8
+Gilbert,because,10,15
+Gilbert,consequently,0,0
+Gilbert,hence,0,1
+Gilbert,so (linking),25,11
+Gilbert,therefore,0,2
+Gilbert,thus,0,2
+Smith,because,47,58
+Smith,consequently,0,0
+Smith,hence,0,0
+Smith,so (linking),42,22
+Smith,therefore,0,1
+Smith,thus,0,0

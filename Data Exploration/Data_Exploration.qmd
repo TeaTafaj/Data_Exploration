@@ -249,7 +249,6 @@ tibble(
 After inspecting the structure of both files, I identified the boundaries of the actual narrative. I will now remove the introductory and supplementary material so that the analysis focuses on the novel itself rather than the additional text included in each edition.
 
 ```{r}
-
 #| label: isolate-narratives
 
 # Keep only the novel, excluding introductory and supplementary material
@@ -550,9 +549,9 @@ chapter_stats <- chapter_sentences |>
 print(chapter_stats, n = Inf)
 ```
 
+One pattern in this table deserves attention on its own. Although the translators differ in how many words they use, the number of sentences per chapter is remarkably close between Gilbert and Smith throughout the novel (for example, 339 and 346 sentences in the first chapter of Part One). Both translators therefore appear to respect Camus's sentence boundaries quite closely: they rarely merge or split his sentences. This means that Gilbert's longer average sentence length comes mainly from adding words *within* sentences rather than from combining them. This matters for my research question, because Camus's telegraphic style depends on where sentences end as much as on how long they are. Comparing these counts with the French original will show whether both translators are in fact following Camus's segmentation.
+
 ```{r}
-
-
 #| label: visualize-chapter-sentence-length
 
 chapter_plot_data <- chapter_stats |>
@@ -694,7 +693,7 @@ part_changes <- part_stats |>
 print(part_stats)
 print(part_changes)
 ```
-## Lexical Diversity Across Translations
+# Lexical Diversity Across Translations
 
 So far, both translations seem to follow similar sentence-length patterns, with longer sentences in Part Two. Smith shows a somewhat larger increase, although Gilbert generally uses longer sentences.
 
@@ -747,7 +746,7 @@ What I find more interesting, however, is how little these values change between
 
 This suggests that the stylistic differences between the two parts may be more visible in sentence construction than in the variety of words used. Of course, lexical diversity alone cannot tell us whether the vocabulary itself becomes more abstract, reflective, or explanatory.
 
-## Connective and Explanatory Language
+# Connective and Explanatory Language
 
 So far, both translations show similar changes in sentence length, while lexical diversity remains relatively stable between the two parts.
 
@@ -822,6 +821,10 @@ dimlex_categories |>
 
 ```
 
+### Why Keep Only Unambiguous Connectives?
+
+Many connectives in DiMLex can signal more than one type of relation. *Since*, for example, can be temporal ("since Monday") or causal ("since he was tired"), and *while* can be temporal or contrastive. Without reading each occurrence in context, there are only two ways to count such words: assign them to every category they could belong to, which would inflate several categories with the same occurrence, or assign them to one category, which would be an arbitrary decision on my part. I therefore keep only connectives that DiMLex associates with a single broad category. This makes the category counts more reliable, at the cost of recall: some genuine connective uses are not counted. The next section checks what this decision removes.
+
 ```{r}
 
 
@@ -837,6 +840,51 @@ dimlex_unambiguous |>
 
 n_distinct(dimlex_unambiguous$word)
 ```
+
+```{r}
+#| label: dimlex-excluded-check
+
+# Connectives removed because DiMLex assigns them to more than one category
+dimlex_excluded <- dimlex_categories |>
+  group_by(word) |>
+  filter(n() > 1) |>
+  summarise(
+    categories = paste(sort(category), collapse = " / "),
+    .groups = "drop"
+  )
+
+n_distinct(dimlex_excluded$word)
+
+# How often do the excluded (single-word) connectives occur in the texts?
+excluded_freq <- lexical_words |>
+  semi_join(dimlex_excluded, by = "word") |>
+  count(translation, word, name = "count") |>
+  left_join(dimlex_excluded, by = "word") |>
+  left_join(
+    lexical_words |> count(translation, name = "total_words"),
+    by = "translation"
+  ) |>
+  mutate(per_1000 = round(count / total_words * 1000, 2)) |>
+  arrange(desc(count))
+
+print(excluded_freq, n = 25)
+
+# Share of all connective matches lost by the exclusion
+lexical_words |>
+  mutate(
+    status = case_when(
+      word %in% dimlex_unambiguous$word ~ "kept",
+      word %in% dimlex_excluded$word ~ "excluded",
+      TRUE ~ NA_character_
+    )
+  ) |>
+  filter(!is.na(status)) |>
+  count(translation, status) |>
+  group_by(translation) |>
+  mutate(share = round(n / sum(n), 3))
+```
+
+This check shows that 49 of DiMLex's 142 connectives are excluded, and that they include many of the most frequent connectives in English: *and*, *but*, *as*, *when*, *then*, *if*, *or*, *since*, *while* and *after*. Unambiguous connectives such as *so*, *because* and *before* are kept. The connective analysis below should therefore be read as a conservative measure based on unambiguous connectives, not as a complete count of how often the translations link ideas.
 
 ```{r}
 #| label: dimlex-frequency-by-part
@@ -862,8 +910,6 @@ print(dimlex_stats, n = Inf)
 ```
 
 ```{r}
-
-
 #| label: dimlex-multiword-frequency
 
 # Reconstruct text for each translation and part
@@ -974,7 +1020,7 @@ ggplot(
     plot.subtitle = element_text(size = 10)
   )
 ```
-## Lexical Distinctiveness and Similarity
+# Lexical Distinctiveness and Similarity
 
 So far, the analysis suggests that the two translations follow similar sentence-length patterns but differ in their use of certain connective expressions.
 
@@ -983,7 +1029,6 @@ Next, I want to examine whether their vocabulary differs as well. I'll use TF-ID
 For this initial comparison, I'll treat each complete translation as one document.
 
 ```{r}
-
 #| label: lexical-distinctiveness-tfidf
 
 # Standardize apostrophes across both translations
@@ -1114,8 +1159,6 @@ I will use Pearson correlation to compare word-frequency patterns across four do
 
 
 ```{r}
-
-
 #| label: lexical-similarity-pearson
 
 # Treat each translation-part combination as a document
@@ -1151,8 +1194,6 @@ round(similarity_correlations, 3)
 ```
 
 ```{r}
-
-
 #| label: visualize-lexical-similarity
 
 similarity_comparison <- tibble::tibble(
@@ -1233,7 +1274,7 @@ This suggests that the transition between the novel's two parts may have a great
 However, these correlations are heavily influenced by frequently occurring words, and the differences between the values are relatively small. I therefore see this as evidence of a shared vocabulary pattern rather than proof that the translators preserve the original style equally well.
 
 
-## Interpretation and Future Research
+# Interpretation and Future Research
 
 ### Bringing the Findings Together
 
